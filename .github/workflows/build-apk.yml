@@ -30,19 +30,23 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies
+        working-directory: OceanTerminus-main
         run: npm install
 
       - name: Build offline web app
+        working-directory: OceanTerminus-main
         run: npm run build:android
 
       - name: Generate Android project
+        working-directory: OceanTerminus-main
         run: npx cap add android
 
       - name: Sync Capacitor
+        working-directory: OceanTerminus-main
         run: npx cap sync android
 
       - name: Build APK
-        working-directory: android
+        working-directory: OceanTerminus-main/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -50,5 +54,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: OceanTerminus-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: OceanTerminus-Android-APK
+          path: OceanTerminus-main/android/app/build/outputs/apk/debug/app-debug.apk
