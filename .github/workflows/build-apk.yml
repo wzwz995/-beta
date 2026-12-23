@@ -1,16 +1,14 @@
-
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
-
-env:
-  CI: true
 
 jobs:
   build:
@@ -54,4 +52,3 @@ jobs:
         with:
           name: OceanTerminus-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-```
