@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - master
+      - beta
 
 permissions:
   contents: read
@@ -29,25 +30,44 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Find project folder
+        run: |
+          FILE=$(find . -type f -name package.json \
+            -not -path '*/node_modules/*' \
+            -print -quit)
+
+          if [ -z "$FILE" ]; then
+            echo "ERROR: package.json not found!"
+            exit 1
+          fi
+
+          DIR=$(dirname "$FILE")
+          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          echo "Found project: $DIR"
+
       - name: Install dependencies
-        working-directory: OceanTerminus-main
-        run: npm install
+        run: |
+          cd "$PROJECT_DIR"
+          npm install
 
       - name: Build offline web app
-        working-directory: OceanTerminus-main
-        run: npm run build:android
+        run: |
+          cd "$PROJECT_DIR"
+          npm run build:android
 
       - name: Generate Android project
-        working-directory: OceanTerminus-main
-        run: npx cap add android
+        run: |
+          cd "$PROJECT_DIR"
+          npx cap add android
 
       - name: Sync Capacitor
-        working-directory: OceanTerminus-main
-        run: npx cap sync android
+        run: |
+          cd "$PROJECT_DIR"
+          npx cap sync android
 
       - name: Build APK
-        working-directory: OceanTerminus-main/android
         run: |
+          cd "$PROJECT_DIR/android"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -55,4 +75,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OceanTerminus-Android-APK
-          path: OceanTerminus-main/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
