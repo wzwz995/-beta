@@ -1,3 +1,4 @@
+```yaml
 name: Build Android APK
 
 on:
@@ -7,6 +8,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  CI: true
 
 jobs:
   build:
@@ -20,7 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -51,3 +54,4 @@ jobs:
         with:
           name: OceanTerminus-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+```
